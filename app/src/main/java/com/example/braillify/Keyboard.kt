@@ -86,7 +86,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
 
     private val forest = randomForest()
     private val mL_kNN1 = kNearestNeighbor()
-    private val mL_kNN2 = svm()
+    private val mL_svm = svm()
 
     private var tts: TextToSpeech? = null
     private var isTtsInitialized = false
@@ -436,6 +436,11 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                             }
                                             // Sequential
                                             else if (SettingsPrefs.getSequentialMode(this@Keyboard)) {
+                                                val coordsStr = modelTaps.joinToString(", ") { "X=${it.x}, Y=${it.y}" }
+                                                val printMsg = "Sequential Taps (${modelTaps.size}):\n$coordsStr"
+                                                Log.d("BrailleKeyboard", printMsg)
+                                                printTapPos = printMsg
+
                                                 seq.sequentialInput(
                                                     taps = modelTaps,
                                                     calibratedMain = cal.calibratedMain,
@@ -454,6 +459,11 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                                 emergency.checkIfSOS(rawOutput)
 
                                                 if (brailleOutput.isNotEmpty() && brailleOutput != "Null") {
+                                                    val coordsStr = modelTaps.joinToString(", ") { "X=${it.x}, Y=${it.y}" }
+                                                    val printMsg = "Input: $brailleOutput\nTaps (${modelTaps.size}):\n$coordsStr"
+                                                    Log.d("BrailleKeyboard", printMsg)
+                                                    printTapPos = printMsg
+
                                                     if (brailleOutput !in listOf(
                                                             "Capital Sign",
                                                             "Caps Lock",
@@ -468,6 +478,8 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                                         )
                                                     }
                                                     speakCharacter(brailleOutput)
+                                                } else {
+                                                    printTapPos = ""
                                                 }
                                                 statusLabel = "Typed: $brailleOutput"
                                                 tapEq = brailleOutput
@@ -498,6 +510,8 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                     calibrationPrompts[calibrationStep]
                                 } else "Calibration Complete!"
                                 "CALIBRATION MODE (${calibrationStep + 1}/${calibrationPrompts.size})\n$currentPrompt\n(Tap screen when ready)"
+                            } else if (printTapPos.isNotEmpty()) {
+                                printTapPos
                             } else if (brailleOutput.isEmpty()) {
                                 "Tap Anywhere!"
                             } else {
