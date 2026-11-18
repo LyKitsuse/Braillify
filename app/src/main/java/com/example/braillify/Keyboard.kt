@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -56,14 +55,12 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.example.braillify.machineLearningModels.kNearestNeighbor
+import com.example.braillify.machineLearningModels.mL_kNN
 import com.example.braillify.machineLearningModels.randomForest
-import com.example.braillify.machineLearningModels.svm
+import com.example.braillify.machineLearningModels.mL_SVM
 import com.example.braillify.screens.ProfileManager
 import com.example.braillify.screens.SettingsPrefs
 import com.example.braillify.ui.theme.BraillifyTheme
-import com.example.braillify.SequentialMode
-import com.example.braillify.EmergencyContact
 import java.util.Locale
 import kotlin.math.abs
 import android.view.WindowManager
@@ -85,8 +82,8 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
     private val keyboardCal = Calibrate()
 
     private val forest = randomForest()
-    private val mL_kNN1 = kNearestNeighbor()
-    private val mL_svm = svm()
+    private val mL1 = mL_kNN()
+    private val mL2 = mL_SVM()
 
     private var tts: TextToSpeech? = null
     private var isTtsInitialized = false
@@ -716,8 +713,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
         var set: String?
 
         for (i in tapSet) {
-//            set  = forest.randomForestAlgo(i, pointsL2D)
-            set = mL_kNN1.kNN(i, pointsL2D)
+            set = mL1.kNN(i, pointsL2D)
             when (set) {
                 "a" -> cells[0] = true
                 "b" -> cells[1] = true

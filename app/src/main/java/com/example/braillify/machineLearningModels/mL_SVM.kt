@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.compose.ui.geometry.Offset
 import kotlin.math.hypot
 
-class svm {
+class mL_SVM {
     private val labels = listOf("a", "b", "c", "d", "e", "f")
 
     data class BoundaryInfo(
