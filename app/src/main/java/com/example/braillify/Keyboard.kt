@@ -457,7 +457,8 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
 
                                                 if (brailleOutput.isNotEmpty() && brailleOutput != "Null") {
                                                     val coordsStr = modelTaps.joinToString(", ") { "X=${it.x}, Y=${it.y}" }
-                                                    val printMsg = "Input: $brailleOutput\nTaps (${modelTaps.size}):\n$coordsStr"
+//                                                    val printMsg = "Input: $brailleOutput\nTaps (${modelTaps.size}):\n$coordsStr"
+                                                    val printMsg = "$brailleOutput"
                                                     Log.d("BrailleKeyboard", printMsg)
                                                     printTapPos = printMsg
 
