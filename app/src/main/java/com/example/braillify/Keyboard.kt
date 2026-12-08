@@ -286,6 +286,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
 
         composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
 
+        // Actual Keyboard UI LOL
         composeView.setContent {
             BraillifyTheme {
                 val configuration = LocalConfiguration.current
@@ -304,7 +305,6 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                     }
                 }
 
-                var testIncrement by remember { mutableStateOf(0) }
                 var printTapPos by remember { mutableStateOf("") }
 
                 if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE || configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -324,8 +324,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                         val initialDown = awaitFirstDown()
                                         val dict = BrailleDictionary
 
-                                        var latestEvent: androidx.compose.ui.input.pointer.PointerEvent? =
-                                            null
+                                        var latestEvent: androidx.compose.ui.input.pointer.PointerEvent? = null
 
                                         withTimeoutOrNull(50L) {
                                             while (true) {
@@ -336,6 +335,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                         val changes = latestEvent?.changes ?: listOf(initialDown)
                                         val currentPointers = changes.filter { it.pressed }
 
+                                        // THIS IS FOR TAPS
                                         taps.clear()
                                         for (pointer in currentPointers) {
                                             taps.add(pointer.position)
@@ -345,7 +345,9 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                             )
                                         }
 
+                                        // VIbrates the Phone after a Tap
                                         vibratePhone()
+
 
                                         val pointerStarts = mutableMapOf<Long, Offset>()
                                         val pointerEnds = mutableMapOf<Long, Offset>()
@@ -388,8 +390,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                             totalDy += (end.y - start.y)
                                         }
 
-                                        val isSwipe =
-                                            abs(totalDx) > swipeThreshold || abs(totalDy) > swipeThreshold
+                                        val isSwipe = abs(totalDx) > swipeThreshold || abs(totalDy) > swipeThreshold
 
                                         // If Swipe, otherwise Tap
                                         if (isSwipe) {
@@ -410,6 +411,8 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                                 printTapPosSetter = { printTapPos = it },
                                                 onBrailleOutputChanged = { brailleOutput = it }
                                             )
+
+                                            // TODO: UNTIL HERE
                                         } else {
                                             taps.clear()
                                             for (pos in pointerStarts.values) {
@@ -714,7 +717,9 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
         var set: String?
 
         for (i in tapSet) {
-            set = mL1.kNN(i, pointsL2D)
+//            set = mL1.kNN(i, pointsL2D)
+            set = mL2.svmAlgo(i, pointsL2D)
+//            set = mL3.rF(i, pointsL2D)
             when (set) {
                 "a" -> cells[0] = true
                 "b" -> cells[1] = true
