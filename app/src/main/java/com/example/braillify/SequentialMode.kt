@@ -1,10 +1,10 @@
 package com.example.braillify
 
 import androidx.compose.ui.geometry.Offset
-import com.example.braillify.machineLearningModels.kNearestNeighbor
+import com.example.braillify.machineLearningModels.mL_kNN
 
 class SequentialMode {
-    private val mL_kNN = kNearestNeighbor()
+    private val mL_kNN = mL_kNN()
     private val accumulatedDots = BooleanArray(6) { false }
 
     fun sequentialInput(

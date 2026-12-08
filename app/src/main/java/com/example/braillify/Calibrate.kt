@@ -3,7 +3,7 @@ package com.example.braillify
 import android.content.Context
 import android.util.Log
 import androidx.compose.ui.geometry.Offset
-import com.example.braillify.machineLearningModels.kNearestNeighbor
+import com.example.braillify.machineLearningModels.mL_kNN
 import com.example.braillify.screens.ProfileManager
 import org.json.JSONArray
 import org.json.JSONObject
@@ -275,7 +275,7 @@ class Calibrate {
     }
 
     fun appendCalibratedPoint(p: Offset) {
-        val knn = kNearestNeighbor()
+        val knn = mL_kNN()
         val pointsRef = newCalibration.map { listOf(it) }
         val predictedLabel = knn.kNN(p, pointsRef)
         val dotIndex = when (predictedLabel) {
