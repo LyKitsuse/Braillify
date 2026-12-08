@@ -56,8 +56,6 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.braillify.machineLearningModels.mL_kNN
-import com.example.braillify.machineLearningModels.randomForest
-import com.example.braillify.machineLearningModels.mL_SVM
 import com.example.braillify.screens.ProfileManager
 import com.example.braillify.screens.SettingsPrefs
 import com.example.braillify.ui.theme.BraillifyTheme
@@ -81,9 +79,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
 
     private val keyboardCal = Calibrate()
 
-    private val forest = randomForest()
     private val mL1 = mL_kNN()
-    private val mL2 = mL_SVM()
 
     private var tts: TextToSpeech? = null
     private var isTtsInitialized = false
@@ -411,8 +407,6 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                                 printTapPosSetter = { printTapPos = it },
                                                 onBrailleOutputChanged = { brailleOutput = it }
                                             )
-
-                                            // TODO: UNTIL HERE
                                         } else {
                                             taps.clear()
                                             for (pos in pointerStarts.values) {
@@ -450,6 +444,20 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                                     onStatusLabelChanged = { statusLabel = it }
                                                 )
                                             }
+                                            // Stroke Typing
+                                            else if (SettingsPrefs.getStrokeTyping((this@Keyboard))) {
+                                                // While as long as the user's fingers are on the screen
+                                                while (pointerStarts.isNotEmpty()) {
+                                                    val holdDuration = android.os.SystemClock.uptimeMillis() - initialDown.uptimeMillis
+
+                                                    // Template if for when the user holds the screen for 100ms
+                                                    if (holdDuration >= 100L) {
+                                                        // TODO: Code when screen is held for 100ms
+                                                        Log.d("StrokeTyping", "Held screen for 100ms")
+                                                    }
+                                                    break
+                                                }
+                                            }
                                             // Simultaneous
                                             else {
                                                 // If the Input is a dot point
@@ -459,8 +467,8 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
                                                 emergency.checkIfSOS(rawOutput)
 
                                                 if (brailleOutput.isNotEmpty() && brailleOutput != "Null") {
-                                                    val coordsStr = modelTaps.joinToString(", ") { "X=${it.x}, Y=${it.y}" }
-//                                                    val printMsg = "Input: $brailleOutput\nTaps (${modelTaps.size}):\n$coordsStr"
+                                                    // val coordsStr = modelTaps.joinToString(", ") { "X=${it.x}, Y=${it.y}" }
+                                                    // val printMsg = "Input: $brailleOutput\nTaps (${modelTaps.size}):\n$coordsStr"
                                                     val printMsg = "$brailleOutput"
                                                     Log.d("BrailleKeyboard", printMsg)
                                                     printTapPos = printMsg
@@ -717,9 +725,7 @@ class Keyboard : InputMethodService(), LifecycleOwner, ViewModelStoreOwner, Save
         var set: String?
 
         for (i in tapSet) {
-//            set = mL1.kNN(i, pointsL2D)
-            set = mL2.svmAlgo(i, pointsL2D)
-//            set = mL3.rF(i, pointsL2D)
+            set = mL1.kNN(i, pointsL2D)
             when (set) {
                 "a" -> cells[0] = true
                 "b" -> cells[1] = true

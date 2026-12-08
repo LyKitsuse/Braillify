@@ -87,6 +87,7 @@ fun SettingsScreen(
 
     var landscapeTyping by remember { mutableStateOf(SettingsPrefs.getLandscapeTyping(context)) }
     var sequentialMode by remember { mutableStateOf(SettingsPrefs.getSequentialMode(context)) }
+    var strokeTyping by remember { mutableStateOf(SettingsPrefs.getStrokeTyping(context)) }
 
     var hapticOn by remember { mutableStateOf(SettingsPrefs.getHapticOn(context)) }
 
@@ -118,6 +119,7 @@ fun SettingsScreen(
             hapticOn = hapticOn,
             landscapeTyping = landscapeTyping,
             sequentialMode = sequentialMode,
+            strokeTyping = strokeTyping,
             onHapticChanged = {
                 hapticOn = it
                 SettingsPrefs.setHapticOn(context, it)
@@ -129,6 +131,10 @@ fun SettingsScreen(
             onSequentialModeChanged = {
                 sequentialMode = it
                 SettingsPrefs.setSequentialMode(context, it)
+            },
+            onStrokeTypingChanged = {
+                strokeTyping = it
+                SettingsPrefs.setStrokeTyping(context, it)
             },
             onVoiceSpeed = { showVoiceSpeed = true },
             onVoiceVolume = { showVoiceVolume = true },
@@ -146,9 +152,11 @@ private fun SettingsMain(
     hapticOn: Boolean,
     landscapeTyping: Boolean,
     sequentialMode: Boolean,
+    strokeTyping: Boolean,
     onHapticChanged: (Boolean) -> Unit,
     onLandscapeTypingChanged: (Boolean) -> Unit,
     onSequentialModeChanged: (Boolean) -> Unit,
+    onStrokeTypingChanged: (Boolean) -> Unit,
     onVoiceSpeed: () -> Unit,
     onVoiceVolume: () -> Unit,
     onAboutClick: () -> Unit,
@@ -401,17 +409,28 @@ private fun SettingsMain(
                 Column {
                     RadioOptionRow(
                         label = AppStrings.get(context, "set_input_simultaneous"),
-                        selected = !sequentialMode,
+                        selected = !sequentialMode && !strokeTyping,
                         onClick = {
                             onSequentialModeChanged(false)
+                            onStrokeTypingChanged(false)
                             showInputModeDialog = false
                         }
                     )
                     RadioOptionRow(
                         label = AppStrings.get(context, "set_input_sequential"),
-                        selected = sequentialMode,
+                        selected = sequentialMode && !strokeTyping,
                         onClick = {
                             onSequentialModeChanged(true)
+                            onStrokeTypingChanged(false)
+                            showInputModeDialog = false
+                        }
+                    )
+                    RadioOptionRow(
+                        label = AppStrings.get(context, "set_input_stroke"),
+                        selected = strokeTyping,
+                        onClick = {
+                            onSequentialModeChanged(false)
+                            onStrokeTypingChanged(true)
                             showInputModeDialog = false
                         }
                     )

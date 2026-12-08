@@ -9,6 +9,7 @@ object SettingsPrefs {
     private const val KEY_HAPTIC = "haptic_on"
     private const val KEY_LANDSCAPE_TYPING = "landscape_typing"
     private const val KEY_SEQUENTIAL_MODE = "sequential_mode"
+    private const val KEY_STROKE_TYPING = "stroke_typing"
     private const val KEY_EMERGENCY_NUMBER = "emergency_number"
     private const val KEY_SOS_GESTURE = "sos_gesture"
 
@@ -47,6 +48,15 @@ object SettingsPrefs {
     fun setLandscapeTyping(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_LANDSCAPE_TYPING, value).apply()
+    }
+
+    fun getStrokeTyping(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_STROKE_TYPING, false)
+
+    fun setStrokeTyping(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_STROKE_TYPING, value).apply()
     }
 
     fun getSequentialMode(context: Context): Boolean =
